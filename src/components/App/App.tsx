@@ -1,14 +1,10 @@
-
 import { useState } from 'react';
 import {
   useQuery,
-  useMutation,
-  useQueryClient,
 } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
 
-import { fetchNotes, createNote, deleteNote } from '../../services/noteService';
-import type { NewNote } from '../../types/note';
+import { fetchNotes } from '../../services/noteService';
 
 import NoteList from '../NoteList/NoteList';
 import Pagination from '../Pagination/Pagination';
@@ -21,7 +17,7 @@ import css from './App.module.css';
 const PER_PAGE = 12;
 
 export default function App() {
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchValue, setSearchValue] = useState('');
@@ -48,35 +44,36 @@ export default function App() {
         perPage: PER_PAGE,
         search,
       }),
+    placeholderData: (previousData) => previousData,
   });
 
-  const createMutation = useMutation({
-    mutationFn: createNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notes'] });
-      setIsModalOpen(false);
-    },
-  });
+  // const createMutation = useMutation({
+  //   mutationFn: createNote,
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({ queryKey: ['notes'] });
+  //     setIsModalOpen(false);
+  //   },
+  // });
 
-  const deleteMutation = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notes'] });
-    },
-  });
+  // const deleteMutation = useMutation({
+  //   mutationFn: deleteNote,
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({ queryKey: ['notes'] });
+  //   },
+  // });
 
   const handleSearch = (value: string) => {
     setSearchValue(value);
     debouncedSearch(value);
   };
 
-  const handleCreateNote = (note: NewNote) => {
-    createMutation.mutate(note);
-  };
+  // const handleCreateNote = (note: NewNote) => {
+  //   createMutation.mutate(note);
+  // };
 
-  const handleDeleteNote = (id: string) => {
-    deleteMutation.mutate(id);
-  };
+  // const handleDeleteNote = (id: string) => {
+  //   deleteMutation.mutate(id);
+  // };
 
   return (
     <div className={css.app}>
@@ -111,7 +108,7 @@ export default function App() {
       {data && data.notes.length > 0 && (
         <NoteList
           notes={data.notes}
-          onDelete={handleDeleteNote}
+          // onDelete={handleDeleteNote}
         />
       )}
 
@@ -119,20 +116,20 @@ export default function App() {
         <p>No notes found.</p>
       )}
 
-      {deleteMutation.isError && (
+      {/* {deleteMutation.isError && (
         <p>Failed to delete note. Please try again.</p>
-      )}
+      )} */}
 
-      {createMutation.isError && (
+      {/* {createMutation.isError && (
         <p>Failed to create note. Please try again.</p>
-      )}
+      )} */}
 
       {isModalOpen && (
         <Modal onClose={() => setIsModalOpen(false)}>
           <NoteForm
-            onSubmit={handleCreateNote}
+            // onSubmit={handleCreateNote}
             onCancel={() => setIsModalOpen(false)}
-            isLoading={createMutation.isPending}
+            // isLoading={createMutation.isPending}
           />
         </Modal>
       )}
